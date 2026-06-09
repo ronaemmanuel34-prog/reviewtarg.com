@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Target Savings and Rewards</title>
+<style>
+  :root {
+    --target-red: #CC0000;
+    --target-dark: #990000;
+    --target-light: #FDF5F5;
+    --target-mid: #FF4444;
+    --white: #ffffff;
+    --text-dark: #1A1A1A;
+    --text-mid: #555555;
+    --border: #F0DEDE;
+    --progress-bg: #F0DEDE;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Times New Roman', Times, serif;
+    background: var(--target-light);
+    color: var(--text-dark);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 16px;
+  }
+
+  .desktop-notice {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    background: var(--target-dark);
+    color: white;
+    text-align: center;
+    padding: 10px 16px;
+    font-size: 13px;
+    z-index: 100;
+    font-family: 'Times New Roman', Times, serif;
+  }
+
+  @media (min-width: 768px) {
+    .desktop-notice { display: block; }
+    body { padding-top: 50px; }
+  }
+
+  .card {
+    background: var(--white);
+    border-radius: 14px;
+    width: 100%;
+    max-width: 420px;
+    box-shadow: 0 4px 28px rgba(0,0,0,0.11);
+    overflow: hidden;
+  }
+
+  .card-header {
+    padding: 30px 24px 22px;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(160deg, #fff8f8 0%, var(--white) 100%);
+  }
+
+  .target-logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 3px;
+  }
+
+  .target-bullseye {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--target-red);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    position: relative;
+  }
+
+  .target-bullseye::before {
+    content: '';
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: white;
+  }
+
+  .target-bullseye::after {
+    content: '';
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--target-red);
+  }
+
+  .target-name {
+    font-family: 'Times New Roman', Times, serif;
+    font-size: 30px;
+    font-weight: 900;
+    color: var(--target-red);
+    letter-spacing: 1px;
+  }
+
+  .logo-sub {
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--text-mid);
+    margin-bottom: 22px;
+    font-family: 'Times New Roman', Times, serif;
+  }
+
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--text-mid);
+    margin-bottom: 7px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    font-family: 'Times New Roman', Times, serif;
+  }
+
+  .progress-meta .pct {
+    font-weight: 700;
+    color: var(--target-red);
+  }
+
+  .progress-bar {
+    background: var(--progress-bg);
+    height: 7px;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 10px;
+    background: var(--target-red);
+    transition: width 0.5s ease;
+  }
+
+  .slide {
+    display: none;
+    padding: 30px 24px 26px;
+  }
+
+  .slide.active { display: block; }
+
+  .slide-question {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text-dark);
+    line-height: 1.3;
+    margin-bottom: 24px;
+    text-align: center;
+    font-family: 'Times New Roman', Times, serif;
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+
+  .option-btn {
+    width: 100%;
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 15px 18px;
+    font-size: 15px;
+    font-family: 'Times New Roman', Times, serif;
+    color: var(--text-dark);
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, color 0.15s;
+  }
+
+  .option-btn:hover {
+    border-color: var(--target-red);
+    background: #fff0f0;
+    color: var(--target-red);
+  }
+
+  .option-btn.selected {
+    border-color: var(--target-red);
+    background: var(--target-red);
+    color: var(--white);
+  }
+
+  .final-title {
+    font-size: 21px;
+    font-weight: 800;
+    color: var(--target-red);
+    text-align: center;
+    margin-bottom: 24px;
+    line-height: 1.25;
+    font-family: 'Times New Roman', Times, serif;
+  }
+
+  .steps-list {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    margin-bottom: 28px;
+  }
+
+  .step-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: var(--target-light);
+    border-radius: 8px;
+    padding: 13px 16px;
+  }
+
+  .step-circle {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--target-red);
+    color: white;
+    font-size: 15px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-family: 'Times New Roman', Times, serif;
+  }
+
+  .step-text {
+    font-size: 14px;
+    color: var(--text-dark);
+    font-weight: 500;
+    font-family: 'Times New Roman', Times, serif;
+    line-height: 1.35;
+  }
+
+  .reward-highlight {
+    background: var(--target-red);
+    color: white;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+
+  .cta-btn {
+    display: block;
+    width: 100%;
+    background: var(--target-red);
+    color: var(--white);
+    text-decoration: none;
+    font-size: 17px;
+    font-weight: 800;
+    text-align: center;
+    padding: 17px;
+    border-radius: 8px;
+    font-family: 'Times New Roman', Times, serif;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    border: none;
+  }
+
+  .cta-btn::after {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+    animation: shimmer 2.5s infinite;
+  }
+
+  @keyframes shimmer {
+    0% { left: -100%; }
+    60%, 100% { left: 100%; }
+  }
+
+  .cta-note {
+    text-align: center;
+    font-size: 11px;
+    color: var(--text-mid);
+    margin-top: 10px;
+    font-family: 'Times New Roman', Times, serif;
+  }
+
+  .card-footer {
+    padding: 12px 24px;
+    border-top: 1px solid var(--border);
+    text-align: center;
+    font-size: 11px;
+    color: var(--text-mid);
+    line-height: 1.7;
+    font-family: 'Times New Roman', Times, serif;
+  }
+
+  .card-footer a {
+    color: var(--target-red);
+    text-decoration: none;
+  }
+</style>
+</head>
+<body>
+
+<div class="desktop-notice">
+  This page is best viewed on mobile. Visit this link on your phone for the best experience.
+</div>
+
+<div class="card">
+
+  <div class="card-header">
+    <div class="target-logo">
+      <div class="target-bullseye"></div>
+      <div class="target-name">Target</div>
+    </div>
+    <div class="logo-sub">Savings &amp; Rewards</div>
+    <div class="progress-meta">
+      <span>Progress</span>
+      <span class="pct" id="pct-label">17%</span>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill" id="progress-fill" style="width:17%"></div>
+    </div>
+  </div>
+
+  <div class="slide active" id="slide-1">
+    <div class="slide-question">How often do you shop at Target?</div>
+    <div class="options">
+      <button class="option-btn" onclick="selectOption(this, 1)">Every week</button>
+      <button class="option-btn" onclick="selectOption(this, 1)">A few times a month</button>
+      <button class="option-btn" onclick="selectOption(this, 1)">Only when needed</button>
+      <button class="option-btn" onclick="selectOption(this, 1)">Rarely</button>
+    </div>
+  </div>
+
+  <div class="slide" id="slide-2">
+    <div class="slide-question">What do you usually pick up at Target?</div>
+    <div class="options">
+      <button class="option-btn" onclick="selectOption(this, 2)">Clothing and Style</button>
+      <button class="option-btn" onclick="selectOption(this, 2)">Home and Kitchen</button>
+      <button class="option-btn" onclick="selectOption(this, 2)">Baby and Kids</button>
+      <button class="option-btn" onclick="selectOption(this, 2)">Electronics and Beauty</button>
+    </div>
+  </div>
+
+  <div class="slide" id="slide-3">
+    <div class="final-title">You Are Almost Done &mdash; Claim Your Reward</div>
+    <div class="steps-list">
+      <div class="step-row">
+        <div class="step-circle">1</div>
+        <div class="step-text">Tap Claim Now below</div>
+      </div>
+      <div class="step-row">
+        <div class="step-circle">2</div>
+        <div class="step-text">Enter your email and basic details</div>
+      </div>
+      <div class="step-row">
+        <div class="step-circle">3</div>
+        <div class="step-text">Complete 3 to 5 sponsored offers</div>
+      </div>
+      <div class="step-row">
+        <div class="step-circle">4</div>
+        <div class="step-text">Receive your <span class="reward-highlight">$750 Target reward</span></div>
+      </div>
+    </div>
+    <a href="https://linkthem.net/aff_c?offer_id=2746&aff_id=62181" class="cta-btn">
+      Claim Now
+    </a>
+    <p class="cta-note">Limited availability. New rewards released daily.</p>
+  </div>
+
+  <div class="card-footer">
+    Promotional offer. Results may vary.<br>
+    <a href="#">Privacy Policy</a> &middot; <a href="#">Terms of Use</a>
+  </div>
+
+</div>
+
+<script>
+  const progress = { 1: '17%', 2: '50%', 3: '100%' };
+
+  function selectOption(btn, slide) {
+    const opts = btn.parentElement.querySelectorAll('.option-btn');
+    opts.forEach(o => o.classList.remove('selected'));
+    btn.classList.add('selected');
+    setTimeout(() => {
+      const next = slide + 1;
+      document.getElementById('slide-' + slide).classList.remove('active');
+      document.getElementById('slide-' + next).classList.add('active');
+      document.getElementById('progress-fill').style.width = progress[next];
+      document.getElementById('pct-label').textContent = progress[next];
+    }, 280);
+  }
+</script>
+
+</body>
+</html>
